@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Giean Dent</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body { background-color: #e9ecef; }
+        .admin-container { max-width: 1100px; margin: 40px auto; padding: 30px; background: white; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-top: 4px solid var(--verde-principal); }
+        
+        /* Estilos para el Dashboard Analítico */
+        .dashboard-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+        .metric-card { text-align: center; background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #ddd; box-shadow: 0 2px 4px rgba(0,0,0,0.05);}
+        .metric-card h3 { margin: 0; color: #666; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px;}
+        .metric-card p { font-size: 2.5rem; font-weight: bold; margin: 10px 0 0 0; }
+        
+        .grid-2-cols { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-top: 20px; }
+        .card { background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #ddd; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9em; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: var(--azul-principal); color: white; font-weight: bold; }
+        tr:hover { background-color: #f1f3f5; }
+        .badge { color: white; padding: 4px 8px; border-radius: 12px; font-size: 0.85em; font-weight: bold; }
+        
+        .badge-Pendiente { background-color: #ffc107; color: #333; }
+        .badge-Atendida { background-color: var(--verde-principal); }
+        .badge-Cancelada { background-color: #dc3545; }
+        
+        .btn-accion { padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8em; margin-right: 5px; color: white; font-weight: bold;}
+        .btn-estado { background-color: var(--azul-principal); }
+        .btn-eliminar { background-color: #dc3545; }
+        hr { border: 0; height: 1px; background: #ddd; margin: 40px 0; }
+        
+        /* Estilo del buscador */
+        .buscador-input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 1em; margin-bottom: 15px; box-sizing: border-box;}
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-container">
+        <img src="/imagenes/logo1.png" alt="Logo Giean Dent">
+    </div>
+</header>
+
+<nav>
+    <a href="index.html">Ir al Sitio Web Público</a>
+    <a href="#" style="color: var(--verde-principal);">Panel de Administración</a>
+    <!-- NUEVO: Botón de Cerrar Sesión -->
+    <a href="#" onclick="cerrarSesion()" style="color: #dc3545; font-weight: bold;">Cerrar Sesión ⏏</a>
+</nav>
+
+<div class="admin-container">
+    
+    <!-- DASHBOARD: TARJETAS DE MÉTRICAS -->
+    <div class="dashboard-cards">
+        <div class="metric-card" style="border-top: 4px solid var(--azul-principal);">
+            <h3>Total Pacientes</h3>
+            <p id="metric-pacientes" style="color: var(--azul-oscuro);">0</p>
+        </div>
+        <div class="metric-card" style="border-top: 4px solid #ffc107;">
+            <h3>Citas Pendientes</h3>
+            <p id="metric-pendientes" style="color: #ffc107; text-shadow: 1px 1px 1px #00000020;">0</p>
+        </div>
+        <div class="metric-card" style="border-top: 4px solid var(--verde-principal);">
+            <h3>Citas Atendidas</h3>
+            <p id="metric-atendidas" style="color: var(--verde-principal);">0</p>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 1: PACIENTES -->
+    <h2 style="color: var(--azul-oscuro); margin-bottom: 10px;">Directorio de Pacientes</h2>
+    
+    <!-- BARRA DE BÚSQUEDA INTELIGENTE -->
+    <input type="text" id="buscadorPacientes" class="buscador-input" placeholder="🔍 Buscar paciente por DNI, Nombre o Correo...">
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>DNI</th>
+                    <th>Nombre Completo</th>
+                    <th>Teléfono</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-pacientes">
+                <tr><td colspan="5" style="text-align: center;">Cargando datos...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <hr>
+
+    <!-- SECCIÓN 2: CITAS MÉDICAS -->
+    <h2 style="color: var(--azul-oscuro); margin-bottom: 5px;">Gestión de Citas Médicas</h2>
+    <div class="grid-2-cols">
+        <div class="card">
+            <h3 style="margin-top: 0; color: var(--azul-principal);">Agendar Nueva Cita</h3>
+            <form id="formCita">
+                <div class="form-group">
+                    <label for="pacienteId">Seleccionar Paciente:</label>
+                    <select id="pacienteId" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+                        <option value="">Cargando lista...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="motivo">Motivo de la Consulta:</label>
+                    <input type="text" id="motivo" required placeholder="Ej. Limpieza dental" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+                </div>
+                <button type="submit" class="btn" style="width: 100%; padding: 10px; margin-top: 10px;">Agendar Cita</button>
+            </form>
+            <p id="mensaje-cita" style="font-weight: bold; margin-top: 15px; text-align: center; font-size: 0.9em;"></p>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cita #</th>
+                        <th>Paciente</th>
+                        <th>Fecha y Hora</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-citas">
+                    <tr><td colspan="5" style="text-align: center;">Cargando citas...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // NUEVO: SISTEMA DE SEGURIDAD Y BLOQUEO
+    // ==========================================
+    if (localStorage.getItem('gieanToken') !== 'llave-maestra-giean-12345') {
+        window.location.replace('login.html'); // Expulsión inmediata si no hay llave
+    }
+
+    function cerrarSesion() {
+        localStorage.removeItem('gieanToken'); // Destruye la llave
+        window.location.replace('login.html'); // Expulsa al usuario
+    }
+
+    let diccionarioPacientes = {};
+
+    // ==========================================
+    // MOTOR DE BÚSQUEDA (Filtro en tiempo real)
+    // ==========================================
+    document.getElementById('buscadorPacientes').addEventListener('keyup', function() {
+        let textoBusqueda = this.value.toLowerCase();
+        let filasPacientes = document.querySelectorAll('#tabla-pacientes tr');
+        
+        filasPacientes.forEach(fila => {
+            let contenidoFila = fila.innerText.toLowerCase();
+            if(contenidoFila.includes(textoBusqueda)) {
+                fila.style.display = '';
+            } else {
+                fila.style.display = 'none';
+            }
+        });
+    });
+
+    // ==========================================
+    // CARGA DE DATOS Y MÉTRICAS
+    // ==========================================
+    async function cargarPacientes() {
+        const tabla = document.getElementById('tabla-pacientes');
+        const selectPaciente = document.getElementById('pacienteId');
+        try {
+            const response = await fetch('http://127.0.0.1:8000/pacientes/');
+            if (response.ok) {
+                const pacientes = await response.json();
+                
+                document.getElementById('metric-pacientes').innerText = pacientes.length;
+
+                tabla.innerHTML = '';
+                selectPaciente.innerHTML = '<option value="">-- Seleccione un paciente --</option>';
+                if (pacientes.length === 0) return cargarCitas(); 
+                
+                pacientes.forEach(paciente => {
+                    diccionarioPacientes[paciente.id] = paciente.nombre_completo;
+                    tabla.innerHTML += `<tr><td><strong>#${paciente.id}</strong></td><td>${paciente.dni}</td><td>${paciente.nombre_completo}</td><td>${paciente.telefono}</td><td><span class="badge badge-Atendida">Activo</span></td></tr>`;
+                    selectPaciente.innerHTML += `<option value="${paciente.id}">${paciente.dni} - ${paciente.nombre_completo}</option>`;
+                });
+                cargarCitas();
+            }
+        } catch (error) { console.error(error); }
+    }
+
+    async function cargarCitas() {
+        const tabla = document.getElementById('tabla-citas');
+        try {
+            const response = await fetch('http://127.0.0.1:8000/citas/');
+            if (response.ok) {
+                const citas = await response.json();
+                
+                let contPendientes = 0;
+                let contAtendidas = 0;
+
+                tabla.innerHTML = '';
+                if (citas.length === 0) { 
+                    tabla.innerHTML = '<tr><td colspan="5" style="text-align: center;">No hay citas programadas.</td></tr>'; 
+                } else {
+                    citas.forEach(cita => {
+                        if(cita.estado === 'Pendiente') contPendientes++;
+                        if(cita.estado === 'Atendida') contAtendidas++;
+
+                        const fechaObj = new Date(cita.fecha_hora);
+                        const fechaFormateada = fechaObj.toLocaleDateString() + ' ' + fechaObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                        const nombreReal = diccionarioPacientes[cita.paciente_id] || "Desconocido";
+
+                        tabla.innerHTML += `
+                            <tr>
+                                <td><strong>#${cita.id}</strong><br><small style="color:#666;">${cita.motivo_consulta}</small></td>
+                                <td>${nombreReal}</td>
+                                <td>${fechaFormateada}</td>
+                                <td><span class="badge badge-${cita.estado}">${cita.estado}</span></td>
+                                <td>
+                                    <button onclick="cambiarEstado(${cita.id}, '${cita.estado}')" class="btn-accion btn-estado" title="Avanzar Estado">↻ Estado</button>
+                                    <button onclick="eliminarCita(${cita.id})" class="btn-accion btn-eliminar" title="Eliminar Cita">✖</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+                document.getElementById('metric-pendientes').innerText = contPendientes;
+                document.getElementById('metric-atendidas').innerText = contAtendidas;
+            }
+        } catch (error) { console.error(error); }
+    }
+
+    async function cambiarEstado(id, estadoActual) {
+        let nuevoEstado = "Pendiente";
+        if (estadoActual === "Pendiente") nuevoEstado = "Atendida";
+        if (estadoActual === "Atendida") nuevoEstado = "Cancelada";
+
+        try {
+            const response = await fetch(`http://127.0.0.1:8000/citas/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado: nuevoEstado }) });
+            if (response.ok) cargarCitas(); 
+        } catch (error) { alert("Error de conexión al cambiar el estado."); }
+    }
+
+    async function eliminarCita(id) {
+        if(confirm(`¿Estás seguro que deseas ELIMINAR la cita #${id}?`)) {
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/citas/${id}`, { method: 'DELETE' });
+                if (response.ok) cargarCitas(); 
+            } catch (error) { alert("Error al intentar eliminar."); }
+        }
+    }
+
+    document.getElementById('formCita').addEventListener('submit', async function(event) {
+        event.preventDefault(); 
+        const pacienteId = document.getElementById('pacienteId').value;
+        const motivo = document.getElementById('motivo').value;
+        try {
+            const response = await fetch('http://127.0.0.1:8000/citas/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paciente_id: parseInt(pacienteId), motivo_consulta: motivo }) });
+            if (response.ok) { document.getElementById('motivo').value = ''; document.getElementById('pacienteId').value = ''; cargarCitas(); }
+        } catch (error) { console.error(error); }
+    });
+
+    cargarPacientes();
+</script>
+
+</body>
+</html>

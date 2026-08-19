@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Administrativo - Giean Dent</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body { background-color: #e9ecef; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .login-box { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; width: 100%; max-width: 350px; border-top: 5px solid var(--azul-principal); }
+        .login-box img { max-width: 150px; margin-bottom: 20px; }
+        .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 1em; }
+        #mensaje-error { color: red; font-size: 0.9em; margin-bottom: 15px; font-weight: bold; min-height: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="login-box">
+    <img src="/imagenes/logo1.png" alt="Logo Giean Dent">
+    <h2 style="color: var(--azul-oscuro); margin-top: 0;">Panel Interno</h2>
+    <p style="color: #666; font-size: 0.9em; margin-bottom: 20px;">Ingresa tus credenciales para continuar.</p>
+    
+    <form id="formLogin">
+        <input type="text" id="usuario" placeholder="Usuario" required autocomplete="off">
+        <input type="password" id="password" placeholder="Contraseña" required>
+        <div id="mensaje-error"></div>
+        <button type="submit" class="btn" style="width: 100%;">Iniciar Sesión</button>
+    </form>
+    <a href="index.html" style="display: block; margin-top: 20px; color: var(--verde-principal); text-decoration: none; font-size: 0.9em;">← Volver al sitio público</a>
+</div>
+
+<script>
+    document.getElementById('formLogin').addEventListener('submit', async function(event) {
+        event.preventDefault();
+        const usuario = document.getElementById('usuario').value;
+        const password = document.getElementById('password').value;
+        const mensajeError = document.getElementById('mensaje-error');
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/login/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usuario: usuario, password: password })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                // GUARDAMOS LA LLAVE EN EL NAVEGADOR (LocalStorage)
+                localStorage.setItem('gieanToken', data.token);
+                // Redirigimos al panel
+                window.location.href = 'admin.html';
+            } else {
+                mensajeError.innerText = "Acceso denegado. Verifica tus datos.";
+            }
+        } catch (error) {
+            mensajeError.innerText = "Error de conexión con el servidor.";
+        }
+    });
+</script>
+
+</body>
+</html>

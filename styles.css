@@ -1,0 +1,134 @@
+/* Variables globales de color */
+:root {
+    --azul-principal: #0066cc;
+    --verde-principal: #66cc00;
+    --azul-oscuro: #004c99;
+    --fondo-claro: #f8f9fa;
+    --texto-oscuro: #333333;
+}
+
+/* Estilos base */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    color: var(--texto-oscuro);
+    background-color: #ffffff;
+}
+
+/* Encabezado y Navegación */
+header {
+    background-color: #ffffff;
+    padding: 20px 0;
+    text-align: center;
+    border-bottom: 3px solid var(--verde-principal);
+}
+
+.logo-container img {
+    max-width: 250px;
+    height: auto;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    background-color: var(--azul-principal);
+    padding: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 20px;
+    font-weight: bold;
+    transition: color 0.3s ease;
+}
+
+nav a:hover {
+    color: var(--verde-principal);
+}
+
+/* Secciones principales */
+.hero {
+    background-color: var(--fondo-claro);
+    text-align: center;
+    padding: 60px 20px;
+    border-bottom: 1px solid #eaeaea;
+}
+
+.hero h2 {
+    color: var(--azul-principal);
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+
+.section {
+    padding: 50px 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.section h2 {
+    color: var(--azul-principal);
+    margin-bottom: 40px;
+}
+
+/* Botones */
+.btn {
+    background-color: var(--verde-principal);
+    color: white;
+    padding: 15px 30px;
+    text-decoration: none;
+    border-radius: 25px;
+    font-weight: bold;
+    display: inline-block;
+    margin-top: 25px;
+    transition: background-color 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background-color: #55aa00;
+}
+
+/* Formulario */
+.form-container {
+    max-width: 400px; 
+    margin: 0 auto; 
+    text-align: left;
+    background: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border-top: 4px solid var(--azul-principal);
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.form-group input {
+    width: 100%; 
+    padding: 10px; 
+    border: 1px solid #ccc; 
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+/* Pie de página */
+footer {
+    background-color: var(--azul-oscuro);
+    color: white;
+    text-align: center;
+    padding: 25px 0;
+    margin-top: 50px;
+}
